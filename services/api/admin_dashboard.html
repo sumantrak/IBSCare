@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gut Health Admin Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 28px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .section {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .section h2 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            background-color: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #5568d3;
+        }
+
+        button.danger {
+            background-color: #f44336;
+        }
+
+        button.danger:hover {
+            background-color: #da190b;
+        }
+
+        .treatment-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+        }
+
+        .treatment-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            background: #f9f9f9;
+        }
+
+        .treatment-card h3 {
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .treatment-card .category {
+            display: inline-block;
+            background-color: #e0e7ff;
+            color: #4c51bf;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .treatment-card p {
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 10px;
+            color: #666;
+        }
+
+        .treatment-card .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .treatment-card button {
+            flex: 1;
+            padding: 8px;
+            font-size: 12px;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+
+        .alert.info {
+            background-color: #e3f2fd;
+            color: #1976d2;
+            border-left: 4px solid #1976d2;
+        }
+
+        .alert.success {
+            background-color: #e8f5e9;
+            color: #388e3c;
+            border-left: 4px solid #388e3c;
+        }
+
+        .alert.error {
+            background-color: #ffebee;
+            color: #c62828;
+            border-left: 4px solid #c62828;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-card .number {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .code {
+            background-color: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🏥 Gut Health Admin Dashboard</h1>
+        <p>Manage treatments and view system data</p>
+    </header>
+
+    <div class="container">
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="number" id="treatmentCount">8</div>
+                <div class="label">Active Treatments</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="userCount">1</div>
+                <div class="label">Demo Users</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="logCount">5</div>
+                <div class="label">Total Logs</div>
+            </div>
+        </div>
+
+        <!-- Add Treatment Section -->
+        <div class="section">
+            <h2>➕ Add New Treatment</h2>
+            <form id="treatmentForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Treatment Name</label>
+                        <input type="text" id="treatmentName" placeholder="e.g., Increase Fiber Intake" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="treatmentCategory" required>
+                            <option value="diet">Diet</option>
+                            <option value="exercise">Exercise</option>
+                            <option value="stress">Stress Management</option>
+                            <option value="hydration">Hydration</option>
+                            <option value="sleep">Sleep</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="treatmentDescription" placeholder="Brief description..." rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Instructions</label>
+                    <textarea id="treatmentInstructions" placeholder="How to perform this treatment..." rows="3" required></textarea>
+                </div>
+                <button type="submit">Create Treatment</button>
+            </form>
+        </div>
+
+        <!-- Treatments List -->
+        <div class="section">
+            <h2>📋 Active Treatments</h2>
+            <div id="alert"></div>
+            <div id="treatmentsList" class="treatment-list">
+                <div class="treatment-card">
+                    <h3>Increase Fiber Intake</h3>
+                    <span class="category">Diet</span>
+                    <p>Gradually increase dietary fiber through fruits, vegetables, and whole grains</p>
+                    <p><strong>How to:</strong> Add 1-2 servings of high-fiber foods daily. Drink plenty of water.</p>
+                    <div class="actions">
+                        <button onclick="editTreatment(1)">Edit</button>
+                        <button class="danger" onclick="deleteTreatment(1)">Delete</button>
+                    </div>
+                </div>
+                <div class="treatment-card">
+                    <h3>Increase Water Intake</h3>
+                    <span class="category">Hydration</span>
+                    <p>Drink more water throughout the day</p>
+                    <p><strong>How to:</strong> Aim for 8-10 glasses of water daily. Spread intake throughout the day.</p>
+                    <div class="actions">
+                        <button onclick="editTreatment(2)">Edit</button>
+                        <button class="danger" onclick="deleteTreatment(2)">Delete</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- API Documentation -->
+        <div class="section">
+            <h2>🔌 API Endpoints</h2>
+            <p><strong>Get all treatments:</strong></p>
+            <div class="code">curl http://localhost:8000/v1/treatments</div>
+
+            <p><strong>Log a treatment:</strong></p>
+            <div class="code">curl -X POST http://localhost:8000/v1/logs/treatment \
+  -H "Content-Type: application/json" \
+  -d '{
+    "treatment_id": 1,
+    "effectiveness": 7,
+    "duration_minutes": 30,
+    "notes": "Felt better"
+  }'</div>
+
+            <p><strong>Admin - Create treatment:</strong></p>
+            <div class="code">curl -X POST http://localhost:8000/v1/admin/treatments \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "New Treatment",
+    "category": "diet",
+    "description": "Description",
+    "instructions": "How to do it"
+  }'</div>
+
+            <p><strong>Admin - Delete treatment:</strong></p>
+            <div class="code">curl -X DELETE http://localhost:8000/v1/admin/treatments/1</div>
+        </div>
+
+        <!-- Notes -->
+        <div class="section">
+            <h2>📝 Setup Notes</h2>
+            <div class="alert info">
+                <strong>ℹ️ Admin Access:</strong> Currently there's no auth middleware. Add proper JWT validation in <code>auth.py</code> and update the <code>verify_admin</code> function in <code>admin.py</code>.
+            </div>
+            <div class="alert info">
+                <strong>💾 Database:</strong> All treatments are stored in PostgreSQL. Changes persist immediately.
+            </div>
+            <div class="alert info">
+                <strong>🎯 Recommendation Engine:</strong> The rule-based engine analyzes treatment logs and generates personalized suggestions on the /v1/recommendations/generate endpoint.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Placeholder for actual API integration
+        // In production, replace these with actual API calls
+
+        document.getElementById('treatmentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const data = {
+                name: document.getElementById('treatmentName').value,
+                category: document.getElementById('treatmentCategory').value,
+                description: document.getElementById('treatmentDescription').value,
+                instructions: document.getElementById('treatmentInstructions').value,
+            };
+            
+            console.log('Would POST to /v1/admin/treatments:', data);
+            showAlert('success', 'Treatment created successfully! (Mock - implement API integration)');
+            document.getElementById('treatmentForm').reset();
+        });
+
+        function editTreatment(id) {
+            alert('Edit treatment ' + id + ' - implement API integration');
+        }
+
+        function deleteTreatment(id) {
+            if (confirm('Are you sure you want to delete this treatment?')) {
+                console.log('Would DELETE /v1/admin/treatments/' + id);
+                showAlert('success', 'Treatment deleted! (Mock - implement API integration)');
+            }
+        }
+
+        function showAlert(type, message) {
+            const alertDiv = document.getElementById('alert');
+            alertDiv.innerHTML = `<div class="alert ${type}">${message}</div>`;
+            setTimeout(() => {
+                alertDiv.innerHTML = '';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

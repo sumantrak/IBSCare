@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: guthealth
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  api:
+    build: ../services/api
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://user:password@db:5432/guthealth
+      SECRET_KEY: your-secret-key
+      ENGINE_ID: rule_based
+    depends_on:
+      - db
+    volumes:
+      - ../services/api:/app
+
+volumes:
+  postgres_data:
